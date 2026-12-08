@@ -40,8 +40,12 @@ Run the same queries. Live asset counts, people, albums and users should match. 
 A row in `asset_file` says a thumbnail exists; it does not prove the file is there. Sample a few hundred and check the files from inside the server container:
 
 ```sql
-select path from asset_file where type = 'thumbnail' order by random() limit 300;
+select f.path from asset_file f join asset a on a.id = f."assetId"
+where f.type = 'thumbnail' and a.visibility <> 'hidden' and a."deletedAt" is null
+order by random() limit 300;
 ```
+
+The query skips hidden and trashed assets. Hidden assets are mostly the video half of Live Photos, which never appear in the timeline; after a database restore, some can keep `asset_file` rows for thumbnails that were never regenerated. On one restored library, all 105 missing thumbnails out of 21,634 were these, harmless, and the sample still caught them often enough to look like a real problem.
 
 ```bash
 ... | while read p; do docker exec immich_server test -f "$p" || echo "missing $p"; done | wc -l
