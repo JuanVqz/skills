@@ -12,19 +12,19 @@ Table and column names below match Immich v3. Older versions used other names (f
 
 ## 1. Snapshot before the upgrade
 
-Save the output to a file next to the dump, so the comparison after is exact:
+Save the output to a file next to the dump, so the comparison after is exact. Each row starts with a label, because `-At` prints bare values: a list of plain numbers is easy to misread, for example a smaller trash count taken for people disappearing.
 
 ```sql
 -- assets by type, excluding the trash
-select type, count(*) from asset where "deletedAt" is null group by 1 order by 1;
+select 'assets', type, count(*) from asset where "deletedAt" is null group by 2 order by 2;
 -- assets in the trash (Immich empties it on its own after 30 days by default)
-select count(*) from asset where "deletedAt" is not null;
+select 'trash', count(*) from asset where "deletedAt" is not null;
 -- people, albums, users
-select count(*) from person;
-select count(*) from album;
-select count(*) from "user";
+select 'people', count(*) from person;
+select 'albums', count(*) from album;
+select 'users', count(*) from "user";
 -- generated files Immich tracks: thumbnails, previews, encoded videos
-select type, count(*) from asset_file group by 1 order by 1;
+select 'files', type, count(*) from asset_file group by 2 order by 2;
 ```
 
 ## 2. Counts after the upgrade
